@@ -76,7 +76,7 @@
     "bcrypt": "^6.0.0",
     "browserify-zlib": "^0.2.0",
     "buffer": "^6.0.3",
-    "civil-client": "github:EnCiv/civil-client#semver:^0.0.22",
+    "civil-client": "github:EnCiv/civil-client#23136119644b48e737f8834bf62c588cbbc41f1d",
     "classnames": "^2.5.1",
     "compression": "^1.7.4",
     "constants-browserify": "^1.0.0",
@@ -117,7 +117,7 @@
     "node": ">=24.0.0"
   },
   "allowScripts": {
-    "civil-client@0.0.22": true,
+    "civil-client@0.0.21": true,
     "mongodb-memory-server@11.2.0": true,
     "@swc/core@1.16.0": true,
     "use-methods@1.1.3": true,

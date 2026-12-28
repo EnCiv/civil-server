@@ -5,7 +5,8 @@ import messages from '../lib/reset-password-messages'
 
 async function resetPassword(activationToken, activationKey, newPassword, cb) {
   try {
-    const result = await User.resetPassword(activationToken, activationKey, newPassword)
+    const key = typeof activationKey === 'string' ? activationKey.trim() : activationKey
+    const result = await User.resetPassword(activationToken, key, newPassword)
     if (!result.success) {
       logger.warn('reset-password rejected: ', result.code)
       cb({ success: false, code: result.code, message: messages[result.code] })

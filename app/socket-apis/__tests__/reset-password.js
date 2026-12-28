@@ -21,7 +21,7 @@ afterAll(async () => {
 })
 
 describe('reset-password socket api', () => {
-  const email = 'resetApi@email.com'
+  const email = 'resetapi@email.com'
   const activationKey = 'resetApiKey01'
   const activationToken = 'resetApiToken01'
 
@@ -47,6 +47,22 @@ describe('reset-password socket api', () => {
     expect(cb).toHaveBeenCalledTimes(1)
     expect(cb).toHaveBeenCalledWith({ success: true })
     expect(await User.validatePassword(await User.findOne({ email }), 'newPassword')).toBeTruthy()
+  })
+
+  test.each([' %s', '%s ', '\t%s\n'])('accepts a copied key with surrounding whitespace: %s', async pattern => {
+    const cb = jest.fn()
+    await resetPassword(activationToken, pattern.replace('%s', activationKey), ' newPassword ', cb)
+    expect(cb).toHaveBeenCalledTimes(1)
+    expect(cb).toHaveBeenCalledWith({ success: true })
+    expect(await User.validatePassword(await User.findOne({ email }), ' newPassword ')).toBeTruthy()
+  })
+
+  test.each(['   ', { $ne: '' }])('rejects invalid key %p without querying mongo', async key => {
+    const findOne = jest.spyOn(User, 'findOne')
+    const cb = jest.fn()
+    await resetPassword(activationToken, key, 'newPassword', cb)
+    expect(findOne).not.toHaveBeenCalled()
+    expect(cb).toHaveBeenCalledWith({ success: false, code: 'INVALID_RESET_KEY', message: messages.INVALID_RESET_KEY })
   })
 
   test('unknown token calls back once with INVALID_RESET_KEY', async () => {
