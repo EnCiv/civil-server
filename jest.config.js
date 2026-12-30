@@ -3,8 +3,13 @@
 // This overrides any external NODE_ENV=production setting and must run
 // before module resolution (before React is imported).
 process.env.NODE_ENV = 'test'
+// Keep tests from falling back to an application's or local MongoDB database.
+process.env.MONGODB_URI = 'thisMustNoBeUsed'
 
 module.exports = {
+  globals: {
+    __MONGO_URI__: 'thisMustBeSet',
+  },
   setupFilesAfterEnv: ['<rootDir>/jest-test-setup.js'],
   testPathIgnorePatterns: ['/node_modules/', '/cypress/'],
   watchPathIgnorePatterns: ['<rootDir>/tmp/', '<rootDir>/node_modules/'],
