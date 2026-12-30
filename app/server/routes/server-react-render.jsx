@@ -28,6 +28,12 @@ const metaTags = (props, req, res) =>
 
 function serverReactRender(App, req, res, next) {
   try {
+    // extract BROWSER_ENV from process.env while running on the server, so it can be passed to the client side code. This was being done by a ReactHelmet component but with Reac19 that generated inconsistencies betweeen sever and client side rendering.
+    const browserEnv = (process.env.BROWSER_ENV || '')
+      .split(',')
+      .reduce((env, key) => (key && (env[key] = process.env[key]), env), {})
+    if (browserEnv && !browserEnv.NODE_ENV) browserEnv.NODE_ENV = 'development'
+
     const dev = process.env.NODE_ENV || 'development'
 
     const user = req.cookies?.synuser
@@ -101,17 +107,7 @@ function serverReactRender(App, req, res, next) {
                         (typeof h === 'string' ? h : typeof h === 'function' ? h(props, req, res) : ''),
                       ''
                     )}
-                    <script>if(!window.process) window.process={}; if(!window.process.env) window.process.env={}; Object.assign(window.process.env, ${JSON.stringify(
-                      (() => {
-                        const browserEnv =
-                          typeof window === 'undefined' &&
-                          (process.env.BROWSER_ENV || '')
-                            .split(',')
-                            .reduce((env, key) => (key && (env[key] = process.env[key]), env), {})
-                        if (browserEnv && !browserEnv.NODE_ENV) browserEnv.NODE_ENV = 'development'
-                        return browserEnv
-                      })()
-                    )})</script>
+                    <script>if(!window.process) window.process={}; if(!window.process.env) window.process.env={}; Object.assign(window.process.env, ${JSON.stringify(browserEnv)})</script>
                     <script>${cookieHandlersScript(req.cookieHandlers, req.cookieScripts)}</script>
                 </head>
                 <body style="margin: 0; padding: 0">
